@@ -1,0 +1,11 @@
+{
+  "name": "autocatalog-pr6-api",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {"node": "22.x"},
+  "scripts": {
+    "start": "node mock-server.js",
+    "check": "node --check mock-server.js",
+    "test": "node --test api/server.test.js tool/serve_web.test.cjs"
+  }
+}

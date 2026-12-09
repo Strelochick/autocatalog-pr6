@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: autocatalog-pr6-api
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: node --check mock-server.js
+    startCommand: node mock-server.js
+    healthCheckPath: /api/__health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: 22
+      - key: CORS_ORIGIN
+        value: https://strelochick.github.io
