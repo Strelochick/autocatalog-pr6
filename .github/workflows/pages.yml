@@ -1,0 +1,66 @@
+name: AutoCatalog quality and Pages
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the exact Flutter revision used locally
+        run: |
+          git clone https://github.com/flutter/flutter.git --filter=blob:none "$RUNNER_TEMP/flutter"
+          git -C "$RUNNER_TEMP/flutter" checkout 155e144f0f
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: flutter pub get
+      - run: dart format --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - run: node --test api/server.test.js tool/serve_web.test.cjs
+      - name: Validate public configuration
+        env:
+          API_URL: ${{ vars.API_BASE_URL }}
+          BASE_HREF: ${{ vars.PAGES_BASE_HREF }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          u=urlparse(os.environ['API_URL'])
+          assert u.scheme=='https' and u.hostname and u.hostname not in ('localhost','127.0.0.1','::1') and not u.username and not u.query and not u.fragment, 'Set repository variable API_BASE_URL to the real HTTPS API'
+          b=os.environ['BASE_HREF']
+          assert b.startswith('/') and b.endswith('/'), 'Set PAGES_BASE_HREF from the actual Pages URL'
+          PY
+      - name: Build deployment
+        env:
+          API_URL: ${{ vars.API_BASE_URL }}
+          BASE_HREF: ${{ vars.PAGES_BASE_HREF }}
+        run: |
+          flutter build web --release --no-web-resources-cdn --base-href "$BASE_HREF" --dart-define="API_BASE_URL=$API_URL"
+          cp build/web/index.html build/web/404.html
+          touch build/web/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -1,0 +1,40 @@
+'use strict';
+const { chromium } = require('../.report-work/browser/node_modules/playwright');
+const fs = require('node:fs');
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  const rows = [];
+  await page.goto('http://localhost:5555/login'); await pause(2500);
+  await page.mouse.click(720, 460); await page.keyboard.insertText('manager@example.test');
+  await page.mouse.click(720, 520); await page.keyboard.insertText('wrong-password');
+  const badWait = page.waitForResponse(r => r.url().endsWith('/api/auth/login'));
+  await page.mouse.click(720, 584);
+  const bad = await badWait; if (bad.status() !== 401) throw new Error(`Wrong password got HTTP ${bad.status()}`);
+  await pause(800); await page.screenshot({ path: 'docs/pr5/screenshots/14-invalid-login.png', fullPage: true });
+  rows.push(`wrong password: HTTP ${bad.status()}, login form remains visible with server error`);
+
+  await page.goto('http://localhost:5555/cars?page=2&search=BMW'); await pause(2500);
+  await page.mouse.click(720, 460); await page.keyboard.insertText('manager@example.test');
+  await page.mouse.click(720, 520); await page.keyboard.insertText('Manager123!');
+  const goodWait = page.waitForResponse(r => r.url().endsWith('/api/auth/login'));
+  await page.mouse.click(720, 584); const good = await goodWait;
+  if (good.status() !== 200) throw new Error(`Valid login got HTTP ${good.status()}`);
+  await page.waitForFunction(() => location.pathname === '/cars' && new URLSearchParams(location.search).get('page') === '2', null, { timeout: 10000 });
+  rows.push(`protected deep link: login HTTP ${good.status()}, returned to ${page.url()}`);
+  await pause(800);
+
+  const logoutWait = page.waitForResponse(r => r.url().endsWith('/api/auth/logout'));
+  await page.mouse.click(80, 839);
+  const logout = await logoutWait;
+  await page.waitForFunction(() => location.pathname === '/login', null, { timeout: 10000 });
+  const remaining = await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('auth_')));
+  if (remaining.length) throw new Error(`Auth data remains after logout: ${remaining}`);
+  await pause(500); await page.screenshot({ path: 'docs/pr5/screenshots/15-logout.png', fullPage: true });
+  rows.push(`logout: HTTP ${logout.status()}, returned to login, auth storage keys remaining: ${remaining.length}`);
+  fs.writeFileSync('docs/pr5/checks/browser-edges.txt', `${rows.join('\n')}\n`);
+  console.log(rows.join('\n'));
+  await browser.close();
+})().catch(error => { console.error(error.stack || error); process.exitCode = 1; });

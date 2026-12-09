@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AutoCatalog: каталог автомобилей и автопроизводителей. Поиск, фильтры и пагинация на Flutter Web.">
+  <meta name="theme-color" content="#172c50">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>AutoCatalog — каталог автомобилей</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body style="margin:0;background:#f4f6f8">
+  <style>
+    #startup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#263445;font:16px Arial,sans-serif}
+    #startup h1{font-size:28px;margin:0 0 14px} .spinner{margin:20px auto;width:32px;height:32px;border:3px solid #dce3eb;border-top-color:#496b91;border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}} @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+  </style>
+  <div id="startup" role="status" aria-live="polite"><h1>AutoCatalog</h1><div class="spinner" aria-hidden="true"></div><p id="startup-message">Загружаем каталог автомобилей…</p></div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('startup')?.remove());
+    setTimeout(() => { const m=document.getElementById('startup-message'); if(m) m.textContent='Загрузка занимает больше времени. Проверьте соединение. Можно обновить страницу.'; }, 20000);
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

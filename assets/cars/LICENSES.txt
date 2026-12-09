@@ -1,0 +1,27 @@
+AutoCatalog automobile photographs
+
+bmw-320i.jpg
+Title: BMW 320i M Sport (G20) front
+Author: Tokumeigakarinoaoshima
+Source: https://commons.wikimedia.org/wiki/File:BMW_320i_M_Sport_(G20)_front.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+audi-q5.jpg
+Title: 2023 Audi Q5 quattro front
+Author: LuvsMG481
+Source: https://commons.wikimedia.org/wiki/File:2023_Audi_Q5_quattro_front.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+ford-mustang.jpg
+Title: 2022 Ford Mustang
+Author: Calreyn88
+Source: https://commons.wikimedia.org/wiki/File:2022_Ford_Mustang.jpg
+License: CC0 1.0 Universal Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Files are Wikimedia-provided 1280px thumbnails, saved locally without further
+pixel editing. The application uses a viewport crop (BoxFit.cover).
+These are illustrative photographs of models, not photographs of the synthetic
+VIN records. Year, color and trim may differ from catalog specifications.
