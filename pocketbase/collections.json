@@ -1,0 +1,735 @@
+[
+  {
+    "id": "ac0000000000001",
+    "name": "users",
+    "type": "auth",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "max": 80,
+        "required": true
+      },
+      {
+        "name": "role",
+        "type": "select",
+        "values": [
+          "customer",
+          "manager",
+          "administrator"
+        ],
+        "maxSelect": 1,
+        "required": true
+      },
+      {
+        "name": "active",
+        "type": "bool"
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (id = @request.auth.id || @request.auth.role = \"administrator\" || (@request.auth.role = \"manager\" && role = \"manager\"))",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (id = @request.auth.id || @request.auth.role = \"administrator\" || (@request.auth.role = \"manager\" && role = \"manager\"))",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\" || (@request.auth.id = \"\" && @request.body.role = \"customer\" && @request.body.active = true && @request.body.deletedAt:isset = false)",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\" || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && id = @request.auth.id && @request.body.role:changed = false && @request.body.active:changed = false && @request.body.deletedAt:changed = false && @request.body.legacyId:changed = false)",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\" && id != @request.auth.id",
+    "manageRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "authRule": "active = true && deletedAt = \"\"",
+    "passwordAuth": {
+      "enabled": true,
+      "identityFields": [
+        "email"
+      ]
+    },
+    "authToken": {
+      "duration": 300
+    },
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_users_legacy ON users (legacyId)"
+    ]
+  },
+  {
+    "id": "ac0000000000002",
+    "name": "manufacturers",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "country",
+        "type": "text",
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "foundationYear",
+        "type": "number",
+        "min": 1800,
+        "max": 2100,
+        "onlyInt": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "max": 2000,
+        "required": false
+      },
+      {
+        "name": "logoUrl",
+        "type": "text",
+        "max": 1000,
+        "required": false
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_manufacturers_legacy ON manufacturers (legacyId)"
+    ]
+  },
+  {
+    "id": "ac0000000000003",
+    "name": "categories",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "max": 2000,
+        "required": false
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_categories_legacy ON categories (legacyId)"
+    ]
+  },
+  {
+    "id": "ac0000000000004",
+    "name": "models",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "manufacturer",
+        "type": "relation",
+        "collectionId": "ac0000000000002",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "max": 150,
+        "required": true
+      },
+      {
+        "name": "productionStartYear",
+        "type": "number",
+        "min": 1886,
+        "max": 2100,
+        "onlyInt": true
+      },
+      {
+        "name": "productionEndYear",
+        "type": "number",
+        "min": 0,
+        "max": 2100,
+        "onlyInt": true
+      },
+      {
+        "name": "categories",
+        "type": "relation",
+        "collectionId": "ac0000000000003",
+        "required": false,
+        "maxSelect": 100,
+        "cascadeDelete": false
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "max": 2000,
+        "required": false
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_models_legacy ON models (legacyId)"
+    ]
+  },
+  {
+    "id": "ac0000000000005",
+    "name": "cars",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "manufacturer",
+        "type": "relation",
+        "collectionId": "ac0000000000002",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "carModel",
+        "type": "relation",
+        "collectionId": "ac0000000000004",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "brand",
+        "type": "text",
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "model",
+        "type": "text",
+        "max": 150,
+        "required": true
+      },
+      {
+        "name": "vin",
+        "type": "text",
+        "max": 17,
+        "required": true
+      },
+      {
+        "name": "year",
+        "type": "number",
+        "min": 1886,
+        "max": 2100,
+        "onlyInt": true
+      },
+      {
+        "name": "bodyTypeId",
+        "type": "number",
+        "min": 1,
+        "max": 20,
+        "onlyInt": true
+      },
+      {
+        "name": "price",
+        "type": "number",
+        "min": 0.01,
+        "max": 9999999999.99
+      },
+      {
+        "name": "horsepower",
+        "type": "number",
+        "min": 1,
+        "max": 3000,
+        "onlyInt": true
+      },
+      {
+        "name": "mileage",
+        "type": "number",
+        "min": 0,
+        "max": 2000000,
+        "onlyInt": true
+      },
+      {
+        "name": "engine",
+        "type": "text",
+        "max": 100,
+        "required": false
+      },
+      {
+        "name": "engineVolume",
+        "type": "number",
+        "min": 0,
+        "max": 20
+      },
+      {
+        "name": "transmission",
+        "type": "text",
+        "max": 100,
+        "required": false
+      },
+      {
+        "name": "fuelType",
+        "type": "text",
+        "max": 100,
+        "required": false
+      },
+      {
+        "name": "color",
+        "type": "text",
+        "max": 100,
+        "required": false
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "max": 3000,
+        "required": false
+      },
+      {
+        "name": "imageUrl",
+        "type": "text",
+        "max": 1500,
+        "required": false
+      },
+      {
+        "name": "imageCredit",
+        "type": "text",
+        "max": 1500,
+        "required": false
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (deletedAt = \"\" || @request.auth.role = \"administrator\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_cars_legacy ON cars (legacyId)",
+      "CREATE UNIQUE INDEX idx_cars_vin ON cars (vin)"
+    ]
+  },
+  {
+    "id": "ac0000000000006",
+    "name": "customers",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "user",
+        "type": "relation",
+        "collectionId": "ac0000000000001",
+        "required": false,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "firstName",
+        "type": "text",
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "lastName",
+        "type": "text",
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "patronymic",
+        "type": "text",
+        "max": 100,
+        "required": false
+      },
+      {
+        "name": "email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "name": "phone",
+        "type": "text",
+        "max": 30,
+        "required": false
+      },
+      {
+        "name": "address",
+        "type": "text",
+        "max": 300,
+        "required": false
+      },
+      {
+        "name": "birthDate",
+        "type": "date"
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && user = @request.auth.id && deletedAt = \"\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && user = @request.auth.id && deletedAt = \"\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"customer\" && @request.body.user = @request.auth.id && @request.body.deletedAt:isset = false)",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && user = @request.auth.id && deletedAt = \"\" && @request.body.user:changed = false && @request.body.legacyId:changed = false && @request.body.deletedAt:changed = false)",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_customers_legacy ON customers (legacyId)",
+      "CREATE UNIQUE INDEX idx_customers_user ON customers (user) WHERE user != \"\""
+    ]
+  },
+  {
+    "id": "ac0000000000007",
+    "name": "driver_licenses",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "customer",
+        "type": "relation",
+        "collectionId": "ac0000000000006",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "number",
+        "type": "text",
+        "max": 30,
+        "required": true
+      },
+      {
+        "name": "issueDate",
+        "type": "date"
+      },
+      {
+        "name": "expiryDate",
+        "type": "date"
+      },
+      {
+        "name": "categories",
+        "type": "json"
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_license_legacy ON driver_licenses (legacyId)",
+      "CREATE UNIQUE INDEX idx_license_customer ON driver_licenses (customer)",
+      "CREATE UNIQUE INDEX idx_license_number ON driver_licenses (number)"
+    ]
+  },
+  {
+    "id": "ac0000000000008",
+    "name": "orders",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "number",
+        "type": "text",
+        "max": 40,
+        "required": true
+      },
+      {
+        "name": "customer",
+        "type": "relation",
+        "collectionId": "ac0000000000006",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "manager",
+        "type": "relation",
+        "collectionId": "ac0000000000001",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "select",
+        "values": [
+          "draft",
+          "agreed",
+          "completed",
+          "cancelled"
+        ],
+        "maxSelect": 1,
+        "required": true
+      },
+      {
+        "name": "comment",
+        "type": "text",
+        "max": 1000,
+        "required": false
+      },
+      {
+        "name": "legacyUuid",
+        "type": "text",
+        "max": 40
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && customer.user = @request.auth.id && deletedAt = \"\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && customer.user = @request.auth.id && deletedAt = \"\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"manager\"",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_orders_legacy ON orders (legacyId)",
+      "CREATE UNIQUE INDEX idx_orders_number ON orders (number)"
+    ]
+  },
+  {
+    "id": "ac0000000000009",
+    "name": "order_items",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "order",
+        "type": "relation",
+        "collectionId": "ac0000000000008",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "car",
+        "type": "relation",
+        "collectionId": "ac0000000000005",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "priceMinor",
+        "type": "number",
+        "min": 1,
+        "max": 999999999999,
+        "onlyInt": true
+      },
+      {
+        "name": "discountBasisPoints",
+        "type": "number",
+        "min": 0,
+        "max": 1000,
+        "onlyInt": true
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && order.customer.user = @request.auth.id && order.deletedAt = \"\" && deletedAt = \"\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && order.customer.user = @request.auth.id && order.deletedAt = \"\" && deletedAt = \"\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"manager\"",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_items_legacy ON order_items (legacyId)",
+      "CREATE UNIQUE INDEX idx_items_car ON order_items (\"order\",car) WHERE deletedAt = \"\""
+    ]
+  },
+  {
+    "id": "ac0000000000010",
+    "name": "payments",
+    "type": "base",
+    "fields": [
+      {
+        "name": "legacyId",
+        "type": "number",
+        "min": 1,
+        "max": 2147483647,
+        "onlyInt": true
+      },
+      {
+        "name": "deletedAt",
+        "type": "date"
+      },
+      {
+        "name": "order",
+        "type": "relation",
+        "collectionId": "ac0000000000008",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "name": "amountMinor",
+        "type": "number",
+        "min": 1,
+        "max": 999999999999,
+        "onlyInt": true
+      },
+      {
+        "name": "date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "method",
+        "type": "select",
+        "values": [
+          "bankTransfer",
+          "card",
+          "cash"
+        ],
+        "maxSelect": 1,
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "select",
+        "values": [
+          "pending",
+          "confirmed",
+          "cancelled"
+        ],
+        "maxSelect": 1,
+        "required": true
+      },
+      {
+        "name": "comment",
+        "type": "text",
+        "max": 1000,
+        "required": false
+      }
+    ],
+    "listRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && order.customer.user = @request.auth.id && order.deletedAt = \"\" && deletedAt = \"\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\") || (@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && order.customer.user = @request.auth.id && order.deletedAt = \"\" && deletedAt = \"\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"manager\"",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && (@request.auth.role = \"manager\" || @request.auth.role = \"administrator\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.active = true && @request.auth.deletedAt = \"\" && @request.auth.role = \"administrator\"",
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_payments_legacy ON payments (legacyId)"
+    ]
+  },
+  {
+    "name": "refresh_sessions",
+    "type": "base",
+    "fields": [
+      {
+        "name": "user",
+        "type": "relation",
+        "collectionId": "ac0000000000001",
+        "required": true,
+        "maxSelect": 1,
+        "cascadeDelete": true
+      },
+      {
+        "name": "refreshHash",
+        "type": "text",
+        "required": true,
+        "max": 64
+      },
+      {
+        "name": "expiresAt",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_refresh_hash ON refresh_sessions (refreshHash)"
+    ]
+  }
+]

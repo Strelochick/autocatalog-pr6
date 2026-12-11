@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: autocatalog-pr6-api
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: node tool/download_pocketbase.cjs
+    startCommand: node tool/start_pocketbase.cjs
+    healthCheckPath: /api/__health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: 22
+      - key: CORS_ORIGIN
+        value: https://strelochick.github.io

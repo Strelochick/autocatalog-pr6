@@ -1,0 +1,40 @@
+name: calc_web
+description: 'AutoCatalog: практическая работа 3, формы, валидация и связи.'
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0-162.1.beta
+
+dependencies:
+  cupertino_icons: ^1.0.8
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  go_router: ^17.2.3
+  shared_preferences: ^2.5.5
+  provider: ^6.1.5+1
+  web: ^1.1.1
+  dio: ^5.11.1
+  pdf: ^3.12.0
+  # Compatible with pdf 3.12's archive <4.1 constraint on this Flutter SDK.
+  image: 4.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/cars/
+  fonts:
+    - family: AppRoboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700

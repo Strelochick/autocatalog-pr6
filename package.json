@@ -1,0 +1,14 @@
+{
+  "name": "autocatalog-pr6-api",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {"node": "22.x"},
+  "scripts": {
+    "start": "node tool/start_pocketbase.cjs",
+    "start:legacy": "node mock-server.js",
+    "setup:database": "node tool/download_pocketbase.cjs",
+    "test:database": "node --test api/pocketbase.test.cjs",
+    "check": "node --check mock-server.js && node --check api/sales.js",
+    "test": "node --test api/server.test.js api/sales.test.js tool/serve_web.test.cjs tool/app_bootstrap.test.cjs"
+  }
+}
